@@ -22,6 +22,8 @@ Each run asks for both directions (home -> work and work -> home), so the raw da
 
 The windows are set in `DIRECTIONS` at the top of `commute/analyze.py`.
 
+Every chart is drawn in two looks: **viridis** in `reports/` and the original **classic** look (blue heatmap, distinct colour per weekday) in `reports/classic/`. Both are set in `THEMES` in `commute/analyze.py`.
+
 The home point is the street (droga Hrabska), not a house number, so the exact address is never in the code or data.
 
 ### Columns in `data/*.csv`

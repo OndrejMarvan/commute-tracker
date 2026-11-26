@@ -3,6 +3,8 @@
 Outputs (in reports/):
     heatmap_to_work.png, heatmap_to_home.png   median minutes, weekday x 10-min slot
     profile_to_work.png, profile_to_home.png   median per weekday + typical band
+    classic/*.png                              the same charts in the original
+                                               blue + categorical colours
     summary.md                                 best departure times and tables
 
 Usage: python -m commute.analyze
@@ -19,6 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import LinearSegmentedColormap
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -31,10 +34,27 @@ DIRECTIONS = {
     "to_home": {"label": "Afternoon, work -> home", "window": ("13:00", "21:00")},
 }
 
-# Viridis everywhere: perceptually uniform and colorblind-friendly.
-# Weekday lines sample 0.0-0.85 so the last one is not a pale yellow on white.
-CMAP = matplotlib.colormaps["viridis"]
-SERIES = [matplotlib.colors.to_hex(CMAP(v)) for v in np.linspace(0, 0.85, 5)]
+# Two looks, both rendered on every run:
+#   viridis - main charts in reports/ (perceptually uniform, colorblind-friendly;
+#             weekday lines sample 0.0-0.85 so none is pale yellow on white)
+#   classic - the original look in reports/classic/ (blue heatmap ramp and
+#             distinct categorical colours per weekday)
+_VIRIDIS = matplotlib.colormaps["viridis"]
+THEMES = {
+    "viridis": {
+        "dir": "",
+        "cmap": _VIRIDIS,
+        "series": [matplotlib.colors.to_hex(_VIRIDIS(v)) for v in np.linspace(0, 0.85, 5)],
+    },
+    "classic": {
+        "dir": "classic",
+        "cmap": LinearSegmentedColormap.from_list(
+            "seq_blue",
+            ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"],
+        ),
+        "series": ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"],
+    },
+}
 INK, INK_2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 
 
@@ -82,13 +102,19 @@ def _style(ax):
     ax.set_axisbelow(True)
 
 
+def _out_dir(theme: str) -> Path:
+    path = REPORT_DIR / THEMES[theme]["dir"]
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 def _slots(window: tuple[str, str]) -> list[str]:
     start = pd.Timestamp(f"2000-01-01 {window[0]}")
     end = pd.Timestamp(f"2000-01-01 {window[1]}")
     return [t.strftime("%H:%M") for t in pd.date_range(start, end, freq="10min")]
 
 
-def heatmap(st: pd.DataFrame, direction: str) -> Path:
+def heatmap(st: pd.DataFrame, direction: str, theme: str = "viridis") -> Path:
     cfg = DIRECTIONS[direction]
     slots = _slots(cfg["window"])
     pivot = (
@@ -97,7 +123,7 @@ def heatmap(st: pd.DataFrame, direction: str) -> Path:
         .reindex(index=WEEKDAYS, columns=slots)
     )
     fig, ax = plt.subplots(figsize=(12, 3.6), dpi=150)
-    cmap = CMAP.copy()
+    cmap = THEMES[theme]["cmap"].copy()
     cmap.set_bad("#f3f3f3")
     im = ax.imshow(pivot.values, aspect="auto", cmap=cmap)
     ax.set_yticks(range(len(WEEKDAYS)), WEEKDAYS)
@@ -117,14 +143,14 @@ def heatmap(st: pd.DataFrame, direction: str) -> Path:
     cbar.outline.set_visible(False)
     ax.set_title(f"{cfg['label']}: median travel time by departure (10-min slots)",
                  loc="left", color=INK, fontsize=11)
-    path = REPORT_DIR / f"heatmap_{direction}.png"
+    path = _out_dir(theme) / f"heatmap_{direction}.png"
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
     return path
 
 
-def profile(st: pd.DataFrame, df: pd.DataFrame, direction: str) -> Path:
+def profile(st: pd.DataFrame, df: pd.DataFrame, direction: str, theme: str = "viridis") -> Path:
     cfg = DIRECTIONS[direction]
     slots = _slots(cfg["window"])
     x = np.arange(len(slots))
@@ -137,7 +163,7 @@ def profile(st: pd.DataFrame, df: pd.DataFrame, direction: str) -> Path:
     ax.fill_between(x, band[0.25], band[0.75], color="#e7e7e7", linewidth=0,
                     label="Mon-Fri middle 50%")
 
-    for color, day in zip(SERIES, WORKDAYS):
+    for color, day in zip(THEMES[theme]["series"], WORKDAYS):
         s = st[(st["direction"] == direction) & (st["weekday"] == day)].set_index("slot")
         y = s["median"].reindex(slots)
         ax.plot(x, y, color=color, linewidth=2, label=day)
@@ -151,7 +177,7 @@ def profile(st: pd.DataFrame, df: pd.DataFrame, direction: str) -> Path:
                  loc="left", color=INK, fontsize=11, pad=30)
     ax.legend(frameon=False, ncol=6, fontsize=9, loc="lower left",
               bbox_to_anchor=(0, 1.0), labelcolor=INK_2, borderaxespad=0.3)
-    path = REPORT_DIR / f"profile_{direction}.png"
+    path = _out_dir(theme) / f"profile_{direction}.png"
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
@@ -172,6 +198,11 @@ def summary(st: pd.DataFrame, df: pd.DataFrame) -> Path:
         lines.append(f"![heatmap](heatmap_{direction}.png)")
         lines.append("")
         lines.append(f"![profile](profile_{direction}.png)")
+        lines.append("")
+        lines.append(
+            f"Original colours: [heatmap](classic/heatmap_{direction}.png), "
+            f"[profile](classic/profile_{direction}.png)"
+        )
         lines.append("")
         lines.append("| Day | Fastest slot | Median | Slowest slot | Median | p90 at slowest | Samples |")
         lines.append("|---|---|---|---|---|---|---|")
@@ -195,9 +226,10 @@ def main() -> None:
     REPORT_DIR.mkdir(exist_ok=True)
     df = load()
     st = stats(df)
-    for direction in DIRECTIONS:
-        heatmap(st, direction)
-        profile(st, df, direction)
+    for theme in THEMES:
+        for direction in DIRECTIONS:
+            heatmap(st, direction, theme)
+            profile(st, df, direction, theme)
     print(f"Wrote {summary(st, df)}")
 
 
