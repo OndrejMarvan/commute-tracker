@@ -3,15 +3,19 @@
 Outputs (in reports/):
     heatmap_to_work.png, heatmap_to_home.png   median minutes, weekday x 10-min slot
     profile_to_work.png, profile_to_home.png   median per weekday + typical band
+    routes_to_work.png, routes_to_home.png     main route variants compared (Mon-Fri)
     classic/*.png                              the same charts in the original
                                                blue + categorical colours
-    summary.md                                 best departure times and tables
+    summary.md                                 best departure times, routes, rain effect
+
+The main charts use the fastest route at each moment (route_rank 0).
 
 Usage: python -m commute.analyze
 """
 
 from __future__ import annotations
 
+import os
 from datetime import date
 from pathlib import Path
 
@@ -23,9 +27,11 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 
+from commute.calendar_pl import day_flags
+
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"
-REPORT_DIR = ROOT / "reports"
+DATA_DIR = Path(os.environ.get("COMMUTE_DATA_DIR", ROOT / "data"))
+REPORT_DIR = Path(os.environ.get("COMMUTE_REPORT_DIR", ROOT / "reports"))
 
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 WORKDAYS = WEEKDAYS[:5]
@@ -64,23 +70,18 @@ def load() -> pd.DataFrame:
         raise SystemExit("No data yet in data/*.csv")
     df = pd.concat((pd.read_csv(f) for f in files), ignore_index=True)
     df["date"] = pd.to_datetime(df["date"]).dt.date
-    df["is_holiday"] = df["date"].map(_holiday_lookup(df["date"]))
+    if "route_rank" not in df:
+        df["route_rank"] = 0
+    df["route_rank"] = df["route_rank"].fillna(0).astype(int)
+    flags = pd.DataFrame.from_dict(day_flags(df["date"]), orient="index")
+    df = df.join(flags, on="date")
+    # holidays and bridge days behave like weekends, keep them out of weekday stats
+    df["is_off_day"] = df["is_holiday"] | df["is_bridge_day"]
     return df
 
 
-def _holiday_lookup(dates: pd.Series):
-    try:
-        import holidays
-
-        years = sorted({d.year for d in dates})
-        pl = holidays.country_holidays("PL", years=years)
-        return lambda d: d in pl
-    except ImportError:  # analysis still works, holidays just are not filtered
-        return lambda d: False
-
-
 def stats(df: pd.DataFrame) -> pd.DataFrame:
-    clean = df[~df["is_holiday"]]
+    clean = df[~df["is_off_day"]]
     g = clean.groupby(["direction", "weekday", "slot"])["travel_min"]
     out = g.agg(
         median="median",
@@ -158,7 +159,7 @@ def profile(st: pd.DataFrame, df: pd.DataFrame, direction: str, theme: str = "vi
     _style(ax)
 
     # typical band across all workdays (p25-p75)
-    wd = df[(df["direction"] == direction) & df["weekday"].isin(WORKDAYS) & ~df["is_holiday"]]
+    wd = df[(df["direction"] == direction) & df["weekday"].isin(WORKDAYS) & ~df["is_off_day"]]
     band = wd.groupby("slot")["travel_min"].quantile([0.25, 0.75]).unstack().reindex(slots)
     ax.fill_between(x, band[0.25], band[0.75], color="#e7e7e7", linewidth=0,
                     label="Mon-Fri middle 50%")
@@ -184,12 +185,81 @@ def profile(st: pd.DataFrame, df: pd.DataFrame, direction: str, theme: str = "vi
     return path
 
 
-def summary(st: pd.DataFrame, df: pd.DataFrame) -> Path:
+def routes(all_routes: pd.DataFrame, direction: str, theme: str = "viridis",
+           top: int = 3, min_samples: int = 30) -> tuple[Path | None, pd.DataFrame]:
+    """Median travel time per route variant (Mon-Fri, by departure slot)."""
+    cfg = DIRECTIONS[direction]
+    slots = _slots(cfg["window"])
+    d = all_routes[
+        (all_routes["direction"] == direction)
+        & all_routes["weekday"].isin(WORKDAYS)
+        & ~all_routes["is_off_day"]
+        & all_routes["slot"].isin(slots)
+        & all_routes["route_label"].fillna("").ne("")
+    ]
+    counts = d["route_label"].value_counts()
+    labels = list(counts[counts >= min_samples].index[:top])
+    table = (
+        d[d["route_label"].isin(labels)]
+        .groupby("route_label")
+        .agg(median_min=("travel_min", "median"), p90_min=("travel_min", lambda s: s.quantile(0.9)),
+             km=("length_km", "median"), samples=("travel_min", "size"),
+             fastest_share=("route_rank", lambda r: (r == 0).mean()))
+        .reindex(labels)
+    )
+    if not labels:
+        return None, table
+
+    x = np.arange(len(slots))
+    fig, ax = plt.subplots(figsize=(12, 4.5), dpi=150)
+    _style(ax)
+    for color, label in zip(THEMES[theme]["series"][::2] + THEMES[theme]["series"][1::2], labels):
+        y = d[d["route_label"] == label].groupby("slot")["travel_min"].median().reindex(slots)
+        ax.plot(x, y, color=color, linewidth=2, label=label)
+    ticks = [i for i, s in enumerate(slots) if s.endswith(":00") or s.endswith(":30")]
+    ax.set_xticks(ticks, [slots[i] for i in ticks])
+    ax.set_xlim(0, len(slots) - 1)
+    ax.set_ylim(bottom=0)
+    ax.set_ylabel("minutes (median, Mon-Fri)", color=INK_2, fontsize=9)
+    ax.set_title(f"{cfg['label']}: route variants by departure", loc="left", color=INK,
+                 fontsize=11, pad=30)
+    ax.legend(frameon=False, ncol=3, fontsize=9, loc="lower left", bbox_to_anchor=(0, 1.0),
+              labelcolor=INK_2, borderaxespad=0.3)
+    path = _out_dir(theme) / f"routes_{direction}.png"
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+    return path, table
+
+
+def rain_effect(main: pd.DataFrame, direction: str) -> dict | None:
+    """Median Mon-Fri travel time in the 1-hour peak, dry vs wet vs snow."""
+    if "precip_mm" not in main or main["precip_mm"].isna().all():
+        return None
+    cfg = DIRECTIONS[direction]
+    d = main[(main["direction"] == direction) & main["weekday"].isin(WORKDAYS)
+             & ~main["is_off_day"] & main["slot"].isin(_slots(cfg["window"]))]
+    peak = d.groupby("slot")["travel_min"].median().rolling(6, center=True).mean().idxmax()
+    centre = pd.Timestamp(f"2000-01-01 {peak}")
+    window = (centre - pd.Timedelta(minutes=30), centre + pd.Timedelta(minutes=20))
+    peak_slots = [t.strftime("%H:%M") for t in pd.date_range(*window, freq="10min")]
+    d = d[d["slot"].isin(peak_slots)]
+    snow = d["snow_cm"].fillna(0) > 0
+    wet = (d["precip_mm"].fillna(0) >= 0.1) & ~snow
+    groups = {"dry": d[~wet & ~snow], "rain": d[wet], "snow": d[snow]}
+    return {
+        "peak": f"{peak_slots[0]}-{peak_slots[-1]}",
+        **{k: (g["travel_min"].median(), len(g)) for k, g in groups.items()},
+    }
+
+
+def summary(st: pd.DataFrame, df: pd.DataFrame, route_tables: dict, rain: dict) -> Path:
+    main_rows = df[df["route_rank"] == 0]
     lines = ["# Commute summary", ""]
     lines.append(
         f"Data: {df['date'].min()} to {df['date'].max()}, "
-        f"{len(df)} samples, {df['date'].nunique()} days "
-        f"(Polish public holidays excluded from stats). Generated {date.today()}."
+        f"{len(main_rows)} samples (fastest route), {df['date'].nunique()} days. "
+        f"Polish public holidays and bridge days are left out of the stats. Generated {date.today()}."
     )
     lines.append("")
     for direction, cfg in DIRECTIONS.items():
@@ -202,6 +272,7 @@ def summary(st: pd.DataFrame, df: pd.DataFrame) -> Path:
         lines.append(
             f"Original colours: [heatmap](classic/heatmap_{direction}.png), "
             f"[profile](classic/profile_{direction}.png)"
+            + (f", [routes](classic/routes_{direction}.png)" if direction in route_tables else "")
         )
         lines.append("")
         lines.append("| Day | Fastest slot | Median | Slowest slot | Median | p90 at slowest | Samples |")
@@ -217,6 +288,28 @@ def summary(st: pd.DataFrame, df: pd.DataFrame) -> Path:
                 f"{worst['median']:.0f} min | {worst['p90']:.0f} min | {int(s['n'].sum())} |"
             )
         lines.append("")
+
+        table = route_tables.get(direction)
+        if table is not None and not table.empty:
+            lines += ["### Route variants (Mon-Fri, whole window)", ""]
+            lines.append(f"![routes](routes_{direction}.png)")
+            lines.append("")
+            lines.append("| Route (main roads) | Median | p90 | km | Fastest share | Samples |")
+            lines.append("|---|---|---|---|---|---|")
+            for label, r in table.iterrows():
+                lines.append(f"| {label} | {r['median_min']:.0f} min | {r['p90_min']:.0f} min | "
+                             f"{r['km']:.1f} | {r['fastest_share']:.0%} | {int(r['samples'])} |")
+            lines.append("")
+
+        w = rain.get(direction)
+        if w:
+            lines += [f"### Weather in the peak ({w['peak']}, Mon-Fri)", ""]
+            lines.append("| Conditions | Median | Samples |")
+            lines.append("|---|---|---|")
+            for k in ("dry", "rain", "snow"):
+                med, n = w[k]
+                lines.append(f"| {k} | {'-' if n == 0 else f'{med:.0f} min'} | {n} |")
+            lines.append("")
     path = REPORT_DIR / "summary.md"
     path.write_text("\n".join(lines), encoding="utf-8")
     return path
@@ -225,12 +318,19 @@ def summary(st: pd.DataFrame, df: pd.DataFrame) -> Path:
 def main() -> None:
     REPORT_DIR.mkdir(exist_ok=True)
     df = load()
-    st = stats(df)
+    main_rows = df[df["route_rank"] == 0]
+    st = stats(main_rows)
+    route_tables, rain = {}, {}
     for theme in THEMES:
         for direction in DIRECTIONS:
             heatmap(st, direction, theme)
-            profile(st, df, direction, theme)
-    print(f"Wrote {summary(st, df)}")
+            profile(st, main_rows, direction, theme)
+            path, table = routes(df, direction, theme)
+            if path is not None:
+                route_tables[direction] = table
+    for direction in DIRECTIONS:
+        rain[direction] = rain_effect(main_rows, direction)
+    print(f"Wrote {summary(st, df, route_tables, rain)}")
 
 
 if __name__ == "__main__":
