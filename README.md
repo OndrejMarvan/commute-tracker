@@ -1,6 +1,6 @@
 # commute-tracker
 
-Measures how long the drive between home (Falenty Nowe) and work (Warsaw Financial Center) takes, **every 10 minutes, every day**, and builds a profile per weekday.
+Measures how long the drive between home (droga Hrabska, Falenty Nowe) and work (Warsaw Financial Center) takes, **every 10 minutes, every day**, and builds a profile per weekday.
 
 Google Maps only shows a wide "typically 28 min to 1 h 10 min" range. This project collects real live-traffic samples, so after a few weeks you can see the actual median and the bad-day (p90) time for each 10-minute departure slot, per weekday.
 
@@ -15,7 +15,14 @@ GitHub Actions (cron */10)  ->  commute/collect.py  ->  TomTom Routing API (live
 GitHub Actions (weekly)     ->  commute/analyze.py ->  reports/*.png + reports/summary.md
 ```
 
-Each run asks for both directions (home -> work and work -> home), so you get both profiles at every time of day.
+Each run asks for both directions (home -> work and work -> home), so the raw data has both directions at every time of day. The report then shows what matters for a commute:
+
+- **morning, home -> work:** departures 05:00-11:00
+- **afternoon, work -> home:** departures 13:00-21:00
+
+The windows are set in `DIRECTIONS` at the top of `commute/analyze.py`.
+
+The home point is the street (droga Hrabska), not a house number, so the exact address is never in the code or data.
 
 ### Columns in `data/*.csv`
 
@@ -39,7 +46,7 @@ GitHub cron is not exact (runs often start a few minutes late, and some get skip
 2. **Create the repo** and push this folder.
 3. **Add secrets** in *Settings -> Secrets and variables -> Actions*:
    - `TOMTOM_API_KEY` (required)
-   - `HOME_COORDS` and `WORK_COORDS` as `lat,lon` (optional; defaults are the Falenty Nowe centre and WFC). Keeping your exact address in a secret means it never shows up in the code or the data.
+   - `HOME_COORDS` and `WORK_COORDS` as `lat,lon` (optional; defaults are droga Hrabska and WFC). Only needed if you want a different point; a secret never shows up in the code or the data.
 4. **Run it once by hand**: *Actions -> collect -> Run workflow*. A new file `data/YYYY-MM.csv` should appear.
 5. After a week or two, run *Actions -> report -> Run workflow* (it also runs every Monday) and open `reports/summary.md`.
 

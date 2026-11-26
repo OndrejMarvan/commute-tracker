@@ -28,8 +28,8 @@ REPORT_DIR = ROOT / "reports"
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 WORKDAYS = WEEKDAYS[:5]
 DIRECTIONS = {
-    "to_work": {"label": "Home -> Work", "window": ("05:00", "11:00")},
-    "to_home": {"label": "Work -> Home", "window": ("13:00", "21:00")},
+    "to_work": {"label": "Morning, home -> work", "window": ("05:00", "11:00")},
+    "to_home": {"label": "Afternoon, work -> home", "window": ("13:00", "21:00")},
 }
 
 # Reference palette (dataviz skill): categorical slots 1-5, sequential blue ramp.

@@ -6,7 +6,7 @@ starts fast and needs no installs.
 
 Environment variables:
     TOMTOM_API_KEY   required
-    HOME_COORDS      "lat,lon" of home   (default: Falenty Nowe centre)
+    HOME_COORDS      "lat,lon" of home   (default: droga Hrabska, Falenty Nowe)
     WORK_COORDS      "lat,lon" of work   (default: Warsaw Financial Center)
 """
 
@@ -27,7 +27,7 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Europe/Warsaw")
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
-DEFAULT_HOME = "52.1371384,20.9377907"  # Falenty Nowe
+DEFAULT_HOME = "52.1365,20.9398"  # droga Hrabska, Falenty Nowe (street, not a house)
 DEFAULT_WORK = "52.2334194,21.0016208"  # Warsaw Financial Center, Emilii Plater 53
 
 API_URL = "https://api.tomtom.com/routing/1/calculateRoute/{locs}/json"
