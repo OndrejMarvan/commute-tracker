@@ -1,0 +1,7 @@
+timestamp_utc,timestamp_local,date,weekday,slot,direction,route_rank,route_label,route_roads,travel_min,no_traffic_min,historic_min,live_min,delay_min,length_km,temp_c,precip_mm,rain_mm,snow_cm,weather_code,cloud_pct,wind_kmh
+2026-11-28T18:18:05Z,2026-11-28 19:18:05,2026-11-28,Sat,19:20,to_work,0,S8 + Aleje Jerozolimskie,S8|Aleje Jerozolimskie|719|92,23.67,20.42,23.3,23.67,0.1,18.95,-3.3,0.0,0.0,0.0,3,100,13.0
+2026-11-28T18:18:05Z,2026-11-28 19:18:05,2026-11-28,Sat,19:20,to_work,1,Kinetyczna + 634,Kinetyczna|634|Długa|Droga Hrabska,27.3,24.17,27.08,27.3,0.1,17.07,-3.3,0.0,0.0,0.0,3,100,13.0
+2026-11-28T18:18:05Z,2026-11-28 19:18:05,2026-11-28,Sat,19:20,to_work,2,Aleja Krakowska + 631,Aleja Krakowska|631|Aleja Hrabska|Droga Hrabska,29.22,25.8,29.0,29.22,0.1,15.31,-3.3,0.0,0.0,0.0,3,100,13.0
+2026-11-28T18:18:05Z,2026-11-28 19:18:05,2026-11-28,Sat,19:20,to_home,0,Aleja Krakowska + Aleje Jerozolimskie,Aleja Krakowska|Aleje Jerozolimskie|719|Zygmunta Opackiego,26.88,23.67,27.0,26.88,0.0,18.88,-3.3,0.0,0.0,0.0,3,100,13.0
+2026-11-28T18:18:05Z,2026-11-28 19:18:05,2026-11-28,Sat,19:20,to_home,1,S79 + 634,S79|634|Starzyńskiego|Aleja Jana Pawła II,28.25,24.78,28.05,28.25,0.0,19.85,-3.3,0.0,0.0,0.0,3,100,13.0
+2026-11-28T18:18:05Z,2026-11-28 19:18:05,2026-11-28,Sat,19:20,to_home,2,Wirażowa + Stefana Batorego,Wirażowa|Stefana Batorego|Aleja Jana Pawła II|Długa,29.77,26.78,29.63,29.77,0.0,18.09,-3.3,0.0,0.0,0.0,3,100,13.0
