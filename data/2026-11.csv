@@ -41,3 +41,9 @@ timestamp_utc,timestamp_local,date,weekday,slot,direction,route_rank,route_label
 2026-11-29T20:45:50Z,2026-11-29 21:45:50,2026-11-29,Sun,21:50,to_home,0,Aleja Krakowska + 717,Aleja Krakowska|717|Aleje Jerozolimskie|Zygmunta Opackiego,21.88,21.95,22.12,21.88,0.0,17.93,-4.5,0.0,0.0,0.0,0,6,15.5
 2026-11-29T20:45:50Z,2026-11-29 21:45:50,2026-11-29,Sun,21:50,to_home,1,S79 + 634,S79|634|Starzyńskiego|Aleja Jana Pawła II,24.82,24.78,24.93,24.82,0.0,19.85,-4.5,0.0,0.0,0.0,0,6,15.5
 2026-11-29T20:45:50Z,2026-11-29 21:45:50,2026-11-29,Sun,21:50,to_home,2,Wirażowa + Stefana Batorego,Wirażowa|Stefana Batorego|Aleja Jana Pawła II|Długa,27.02,26.98,27.12,27.02,0.0,18.06,-4.5,0.0,0.0,0.0,0,6,15.5
+2026-11-30T02:14:22Z,2026-11-30 03:14:22,2026-11-30,Mon,03:10,to_work,0,S8 + Aleje Jerozolimskie,S8|Aleje Jerozolimskie|719|92,19.52,20.47,20.47,19.52,0.0,18.95,,,,,,,
+2026-11-30T02:14:22Z,2026-11-30 03:14:22,2026-11-30,Mon,03:10,to_work,1,Kinetyczna + 634,Kinetyczna|634|Długa|Droga Hrabska,22.42,24.2,24.2,22.42,0.0,17.07,,,,,,,
+2026-11-30T02:14:22Z,2026-11-30 03:14:22,2026-11-30,Mon,03:10,to_work,2,Aleja Krakowska + 631,Aleja Krakowska|631|Aleja Hrabska|Droga Hrabska,23.87,25.83,25.83,23.87,0.0,15.31,,,,,,,
+2026-11-30T02:14:22Z,2026-11-30 03:14:22,2026-11-30,Mon,03:10,to_home,0,Aleja Krakowska + 717,Aleja Krakowska|717|Aleje Jerozolimskie|Zygmunta Opackiego,20.53,21.95,21.95,20.53,0.0,17.93,,,,,,,
+2026-11-30T02:14:22Z,2026-11-30 03:14:22,2026-11-30,Mon,03:10,to_home,1,Wirażowa + 634,Wirażowa|634|Aleja Jana Pawła II|Długa,23.2,25.05,25.05,23.2,0.0,17.66,,,,,,,
+2026-11-30T02:14:22Z,2026-11-30 03:14:22,2026-11-30,Mon,03:10,to_home,2,717 + Mszczonowska,717|Mszczonowska|Aleje Jerozolimskie|Zygmunta Opackiego,21.1,22.48,22.48,21.1,0.0,21.97,,,,,,,
