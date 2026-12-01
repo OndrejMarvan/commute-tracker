@@ -1,0 +1,7 @@
+timestamp_utc,timestamp_local,date,weekday,slot,direction,route_rank,route_label,route_roads,travel_min,no_traffic_min,historic_min,live_min,delay_min,length_km,temp_c,precip_mm,rain_mm,snow_cm,weather_code,cloud_pct,wind_kmh
+2026-12-01T00:23:27Z,2026-12-01 01:23:27,2026-12-01,Tue,01:20,to_work,0,S8 + Aleje Jerozolimskie,S8|Aleje Jerozolimskie|719|92,19.6,20.47,20.47,19.6,0.0,18.95,-5.2,0.0,0.0,0.0,0,0,10.1
+2026-12-01T00:23:27Z,2026-12-01 01:23:27,2026-12-01,Tue,01:20,to_work,1,Kinetyczna + 634,Kinetyczna|634|Długa|Droga Hrabska,22.6,24.2,24.2,22.6,0.0,17.07,-5.2,0.0,0.0,0.0,0,0,10.1
+2026-12-01T00:23:27Z,2026-12-01 01:23:27,2026-12-01,Tue,01:20,to_work,2,Aleja Krakowska + 631,Aleja Krakowska|631|Aleja Hrabska|Droga Hrabska,24.05,25.83,25.83,24.05,0.0,15.31,-5.2,0.0,0.0,0.0,0,0,10.1
+2026-12-01T00:23:27Z,2026-12-01 01:23:27,2026-12-01,Tue,01:20,to_home,0,Aleja Krakowska + 717,Aleja Krakowska|717|Aleje Jerozolimskie|Zygmunta Opackiego,20.57,21.95,21.95,20.57,0.0,17.93,-5.2,0.0,0.0,0.0,0,0,10.1
+2026-12-01T00:23:27Z,2026-12-01 01:23:27,2026-12-01,Tue,01:20,to_home,1,Wirażowa + 634,Wirażowa|634|Aleja Jana Pawła II|Długa,23.52,25.05,25.18,23.52,0.0,17.66,-5.2,0.0,0.0,0.0,0,0,10.1
+2026-12-01T00:23:27Z,2026-12-01 01:23:27,2026-12-01,Tue,01:20,to_home,2,717 + Mszczonowska,717|Mszczonowska|Aleje Jerozolimskie|Zygmunta Opackiego,21.18,22.48,22.48,21.18,0.0,21.97,-5.2,0.0,0.0,0.0,0,0,10.1
