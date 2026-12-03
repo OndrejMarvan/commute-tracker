@@ -17,3 +17,9 @@ timestamp_utc,timestamp_local,date,weekday,slot,direction,route_rank,route_label
 2026-12-02T14:00:00Z,2026-12-02 15:00:00,2026-12-02,Wed,15:00,to_home,0,717 + Mszczonowska,717|Mszczonowska|Aleje Jerozolimskie|7,38.18,22.58,33.43,38.18,10.05,22.21,,,,,,,
 2026-12-02T14:00:00Z,2026-12-02 15:00:00,2026-12-02,Wed,15:00,to_home,1,S79 + Stefana Batorego,S79|Stefana Batorego|Aleja Jana Pawła II|Starzyńskiego,37.62,27.07,37.17,37.62,2.32,20.82,,,,,,,
 2026-12-02T14:00:00Z,2026-12-02 15:00:00,2026-12-02,Wed,15:00,to_home,2,631 + Aleja Jana Pawła II,631|Aleja Jana Pawła II|Zygmunta Opackiego|Aleja Hrabska,39.05,28.55,39.87,39.05,0.0,16.58,,,,,,,
+2026-12-03T16:25:00Z,2026-12-03 17:25:00,2026-12-03,Thu,17:20,to_work,0,S7 + 634,S7|634|Miklaszewskiego|Droga Hrabska,38.88,24.2,36.72,38.88,1.57,20.45,1.2,0.0,0.0,0.0,3,100,12.6
+2026-12-03T16:25:00Z,2026-12-03 17:25:00,2026-12-03,Thu,17:20,to_work,1,S8 + Aleje Jerozolimskie,S8|Aleje Jerozolimskie|631|Aleja Hrabska,41.15,20.45,33.92,41.15,10.65,18.67,1.2,0.0,0.0,0.0,3,100,12.6
+2026-12-03T16:25:00Z,2026-12-03 17:25:00,2026-12-03,Thu,17:20,to_work,2,Aleja Krakowska + Aleja Hrabska,Aleja Krakowska|Aleja Hrabska|Tytusa Chałubińskiego|Filtrowa,42.18,26.63,39.28,42.18,0.0,16.0,1.2,0.0,0.0,0.0,3,100,12.6
+2026-12-03T16:25:00Z,2026-12-03 17:25:00,2026-12-03,Thu,17:20,to_home,0,717 + Mszczonowska,717|Mszczonowska|Aleje Jerozolimskie|7,43.23,22.57,37.45,43.23,9.48,22.21,1.2,0.0,0.0,0.0,3,100,12.6
+2026-12-03T16:25:00Z,2026-12-03 17:25:00,2026-12-03,Thu,17:20,to_home,1,S79 + Stefana Batorego,S79|Stefana Batorego|Aleja Jana Pawła II|Starzyńskiego,42.13,26.93,38.33,42.13,3.27,20.96,1.2,0.0,0.0,0.0,3,100,12.6
+2026-12-03T16:25:00Z,2026-12-03 17:25:00,2026-12-03,Thu,17:20,to_home,2,631 + Zygmunta Opackiego,631|Zygmunta Opackiego|Aleja Hrabska|Emilii Plater,43.77,25.98,41.1,43.77,0.98,15.22,1.2,0.0,0.0,0.0,3,100,12.6
