@@ -1,6 +1,6 @@
 # Commute summary
 
-Data: 2026-11-28 to 2026-11-30, 18 samples (fastest route), 3 days. Polish public holidays and bridge days are left out of the stats. Generated 2026-11-30.
+Data: 2026-11-28 to 2026-12-07, 48 samples (fastest route), 10 days. Polish public holidays and bridge days are left out of the stats. Generated 2026-12-07.
 
 ## Morning, home -> work
 
@@ -12,6 +12,8 @@ Original colours: [heatmap](classic/heatmap_to_work.png), [profile](classic/prof
 
 | Day | Fastest slot | Median | Slowest slot | Median | p90 at slowest | Samples |
 |---|---|---|---|---|---|---|
+| Fri | 10:00 | 30 min | 10:00 | 30 min | 30 min | 1 |
+| Sat | 08:50 | 25 min | 08:50 | 25 min | 25 min | 1 |
 
 ## Afternoon, work -> home
 
@@ -23,5 +25,9 @@ Original colours: [heatmap](classic/heatmap_to_home.png), [profile](classic/prof
 
 | Day | Fastest slot | Median | Slowest slot | Median | p90 at slowest | Samples |
 |---|---|---|---|---|---|---|
-| Sat | 19:20 | 27 min | 19:30 | 27 min | 27 min | 3 |
-| Sun | 13:30 | 24 min | 13:30 | 24 min | 24 min | 1 |
+| Tue | 17:20 | 44 min | 17:20 | 44 min | 44 min | 1 |
+| Wed | 15:00 | 38 min | 15:00 | 38 min | 38 min | 1 |
+| Thu | 17:20 | 43 min | 17:20 | 43 min | 43 min | 1 |
+| Fri | 18:50 | 30 min | 18:50 | 30 min | 30 min | 1 |
+| Sat | 19:20 | 27 min | 17:40 | 30 min | 30 min | 4 |
+| Sun | 13:30 | 24 min | 13:40 | 25 min | 25 min | 2 |
