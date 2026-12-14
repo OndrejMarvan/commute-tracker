@@ -1,6 +1,6 @@
 # Commute summary
 
-Data: 2026-11-28 to 2026-12-07, 48 samples (fastest route), 10 days. Polish public holidays and bridge days are left out of the stats. Generated 2026-12-07.
+Data: 2026-11-28 to 2026-12-11, 62 samples (fastest route), 14 days. Polish public holidays and bridge days are left out of the stats. Generated 2026-12-14.
 
 ## Morning, home -> work
 
@@ -12,6 +12,7 @@ Original colours: [heatmap](classic/heatmap_to_work.png), [profile](classic/prof
 
 | Day | Fastest slot | Median | Slowest slot | Median | p90 at slowest | Samples |
 |---|---|---|---|---|---|---|
+| Wed | 08:00 | 41 min | 08:00 | 41 min | 41 min | 1 |
 | Fri | 10:00 | 30 min | 10:00 | 30 min | 30 min | 1 |
 | Sat | 08:50 | 25 min | 08:50 | 25 min | 25 min | 1 |
 
