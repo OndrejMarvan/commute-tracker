@@ -250,6 +250,7 @@ def main() -> int:
         errors.append(f"weather: {_describe_error(err)}")
 
     rows = []
+    auth_failed = False
     for direction, (a, b) in {"to_work": (home, work), "to_home": (work, home)}.items():
         try:
             data = fetch_routes(a, b, key)
@@ -257,6 +258,8 @@ def main() -> int:
                 rows.append(route_to_row(route, rank, direction, now_utc, weather))
         except Exception as err:  # keep the other direction even if one fails
             errors.append(f"{direction}: {_describe_error(err)}")
+            if isinstance(err, urllib.error.HTTPError) and err.code in (401, 403):
+                auth_failed = True
 
     if rows:
         path = append_rows(rows, now_utc)
@@ -265,7 +268,14 @@ def main() -> int:
                   f"{r['travel_min']:>6} min  {r['route_label']} -> {path.name}")
     for e in errors:
         print(e, file=sys.stderr)
-    return 0 if rows else 1
+    # Fail the run (and send GitHub's failure email) only for problems that need a fix:
+    # a missing or rejected API key. A one-off network or TomTom hiccup just skips
+    # this sample with a warning, the next run 10 minutes later tries again.
+    if auth_failed:
+        return 1
+    if not rows:
+        print("::warning::No sample this run (temporary error), skipping.")
+    return 0
 
 
 if __name__ == "__main__":

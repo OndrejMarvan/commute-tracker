@@ -105,3 +105,25 @@ def test_get_json_waits_longer_on_rate_limit(monkeypatch):
     monkeypatch.setattr(c.time, "sleep", waits.append)
     assert c._get_json("https://x") == {"ok": 1}
     assert waits == [10]
+
+
+def _fail_with(err):
+    def fetch(*_args):
+        raise err
+    return fetch
+
+
+def test_exit_code_only_fails_on_key_errors(monkeypatch, tmp_path):
+    import io
+    import urllib.error
+
+    monkeypatch.setattr(c, "DATA_DIR", tmp_path)
+    monkeypatch.setenv("TOMTOM_API_KEY", "x")
+    monkeypatch.setattr(c, "fetch_weather", lambda *_: {})
+
+    bad_key = urllib.error.HTTPError("u", 401, "Unauthorized", {}, io.BytesIO(b""))
+    monkeypatch.setattr(c, "fetch_routes", _fail_with(bad_key))
+    assert c.main() == 1
+
+    monkeypatch.setattr(c, "fetch_routes", _fail_with(urllib.error.URLError("timeout")))
+    assert c.main() == 0

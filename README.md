@@ -65,7 +65,7 @@ python -m commute.model --depart "2026-12-01 08:00" --direction to_work --precip
 | `length_km` | route length |
 | `temp_c`, `precip_mm`, `rain_mm`, `snow_cm`, `weather_code`, `cloud_pct`, `wind_kmh` | current weather (Open-Meteo) |
 
-GitHub cron is not exact (runs often start a few minutes late, and some get skipped under load). That is why every row keeps its real timestamp and the analysis groups by the rounded `slot`.
+Runs can start a minute or two late, and a sample can be skipped after a network error. That is why every row keeps its real timestamp and the analysis groups by the rounded `slot`.
 
 ## Setup (about 10 minutes)
 
@@ -76,14 +76,23 @@ GitHub cron is not exact (runs often start a few minutes late, and some get skip
 3. **Run it once by hand**: *Actions -> collect -> Run workflow*. A new file `data/YYYY-MM.csv` should appear.
 4. After two weeks, run *Actions -> report -> Run workflow* (it also runs every Monday) and open `reports/summary.md` and `reports/model.md`.
 
+## Scheduling (cron-job.org)
+
+GitHub's own `schedule:` trigger turned out to run only 2-5 times a day instead of every 10 minutes, so `collect` is started from outside:
+
+- **cron-job.org** (free) sends this request every 10 minutes:
+  - `POST https://api.github.com/repos/OndrejMarvan/commute-tracker/actions/workflows/collect.yml/dispatches`
+  - headers `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json`
+  - body `{"ref":"main"}`
+- The token is a **fine-grained personal access token** limited to this repo (and its sister repo) with only **Actions: Read and write**. GitHub answers `204 No Content` when the run is queued.
+- A run fails (and GitHub sends an email) only when the TomTom key is missing or rejected. A one-off network error just skips that sample with a warning.
+- The weekly `report` still uses GitHub's own schedule, which is fine for once a week.
+
 ## Costs and limits
 
 - **TomTom:** 2 requests every 10 min (alternatives come in the same request) = 288 a day, about 8,900 a month. The free Routing API allowance is 20,000 a month.
 - **Open-Meteo:** 144 calls a day, far below its free limit (non-commercial use).
-- **GitHub Actions:** free and unlimited on a **public** repo. On a **private** repo the free plan includes roughly 2,000 Linux minutes a month, and every run counts as at least 1 minute, so a 24/7 schedule (~4,300 runs) would not fit. For a private repo, limit the schedule, for example weekdays 05:00-20:00 Warsaw time:
-  ```yaml
-  - cron: "*/10 4-18 * * 1-5"   # UTC; shifts by 1 h in summer
-  ```
+- **GitHub Actions:** free and unlimited on a **public** repo. On a **private** repo the free plan includes roughly 2,000 Linux minutes a month, and every run counts as at least 1 minute, so a 24/7 schedule (~4,300 runs) would not fit. For a private repo, limit the cron-job.org schedule, for example to weekdays 05:00-20:00.
 
 ## Publishing on Kaggle
 
