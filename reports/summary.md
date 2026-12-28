@@ -1,6 +1,6 @@
 # Commute summary
 
-Data: 2026-11-28 to 2026-12-11, 62 samples (fastest route), 14 days. Polish public holidays and bridge days are left out of the stats. Generated 2026-12-21.
+Data: 2026-11-28 to 2026-12-11, 62 samples (fastest route), 14 days. Polish public holidays and bridge days are left out of the stats. Generated 2026-12-28.
 
 ## Morning, home -> work
 
