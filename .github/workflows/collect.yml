@@ -1,8 +1,10 @@
 name: collect
 
 on:
-  schedule:
-    - cron: "*/10 * * * *"   # every 10 min (UTC); GitHub may start runs a few minutes late
+  # PAUSED 2026-12-28: TomTom key returns 401 and GitHub cron ran only a few times a day.
+  # To resume, put back:
+  # schedule:
+  #   - cron: "*/10 * * * *"
   workflow_dispatch:
 
 permissions:
